@@ -1,7 +1,8 @@
 # Adaptive Multi-Scale DINOv2 Feature Fusion with Attention-Guided Kolmogorov-Arnold Networks for Explainable Histopathology Cancer Classification
 
 **Short Name**: `Adaptive-DINOv2-KAN`  
-**Target Application**: Binary Breast Cancer Histopathology Classification (Benign vs. Malignant) on BreaKHis Dataset  
+**Target Application**: Binary Breast Cancer Histopathology Classification (Benign vs. Malignant) on BreaKHis Dataset 
+
 **Primary Hardware Acceleration**: Apple Silicon MPS / PyTorch CPU & CUDA  
 
 ---
@@ -107,7 +108,7 @@ The **BreaKHis_v1** dataset comprises **39,545** breast tumor tissue biopsy imag
 ## 7. Preprocessing & Augmentations
 
 * **Input Dimensions**: $224 \times 224 \times 3$ RGB images.
-* **Training Augmentations ([`utils/transforms.py`](file:///Users/prince/Desktop/project%201/Adaptive-DINOv2-KAN/utils/transforms.py))**:
+* **Training Augmentations ([`utils/transforms.py`](file:///Users/Desktop/project%201/Adaptive-DINOv2-KAN/utils/transforms.py))**:
   * Random Horizontal & Vertical Flips ($p=0.5$).
   * Random Affine Transformations (Rotation $\pm 15^\circ$, Translation $\pm 10\%$, Scale $0.9-1.1$).
   * Color Jitter (Brightness 0.2, Contrast 0.2, Saturation 0.2, Hue 0.05).
@@ -133,7 +134,7 @@ Each layer outputs a CLS token feature vector $F \in \mathbb{R}^{B \times 768}$.
 
 ## 9. Adaptive Channel-Wise Feature Fusion
 
-Rather than applying naive concatenation ($3 \times 768 = 2304$) or fixed unweighted averaging, the **Adaptive Multi-Scale Fusion** module ([`models/fusion.py`](file:///Users/prince/Desktop/project%201/Adaptive-DINOv2-KAN/models/fusion.py)) computes dynamic channel-wise gating weights:
+Rather than applying naive concatenation ($3 \times 768 = 2304$) or fixed unweighted averaging, the **Adaptive Multi-Scale Fusion** module ([`models/fusion.py`](file:///Users/Desktop/project%201/Adaptive-DINOv2-KAN/models/fusion.py)) computes dynamic channel-wise gating weights:
 
 1. **Squeeze-and-Excitation (SE) Per Layer**: Each layer feature $F_i \in \mathbb{R}^{B \times 768}$ passes through a bottleneck SE block ($768 \to 192 \to 768$).
 2. **Joint Context Gating**: Layer representations are concatenated along channels ($[F_4', F_8', F_{12}'] \in \mathbb{R}^{B \times 2304}$) and projected to gating logits $\mathbf{G} \in \mathbb{R}^{B \times 3 \times 768}$.
@@ -151,7 +152,7 @@ The Kolmogorov-Arnold theorem states that any multivariate continuous function $
 $$f(x_1, \dots, x_n) = \sum_{q=1}^{2n+1} \Phi_q \left( \sum_{p=1}^n \phi_{q,p}(x_p) \right)$$
 
 ### Cox-de Boor Order-3 B-Spline Basis Expansion
-In [`models/kan_layer.py`](file:///Users/prince/Desktop/project%201/Adaptive-DINOv2-KAN/models/kan_layer.py), each edge connecting input feature $j$ to output feature $o$ evaluates a 1D activation function parameterized by cubic B-spline curves ($d=3$, $N_{\text{knots}}=16$, $N_{\text{basis}}=18$):
+In [`models/kan_layer.py`](file:///Users/Desktop/project%201/Adaptive-DINOv2-KAN/models/kan_layer.py), each edge connecting input feature $j$ to output feature $o$ evaluates a 1D activation function parameterized by cubic B-spline curves ($d=3$, $N_{\text{knots}}=16$, $N_{\text{basis}}=18$):
 $$\phi_{o,j}(x_j) = w_{\text{base},o,j} \cdot \text{SiLU}(\text{LayerNorm}(x_j)) + \sum_{k=1}^{18} c_{j,k,o} B_k(\text{LayerNorm}(x_j))$$
 
 ### Attention-Guided KAN Classifier Pipeline
@@ -163,7 +164,7 @@ $$\phi_{o,j}(x_j) = w_{\text{base},o,j} \cdot \text{SiLU}(\text{LayerNorm}(x_j))
 
 ## 11. Component Ablation Study Results
 
-A systematic 5-variant ablation study ([`ablation.py`](file:///Users/prince/Desktop/project%201/Adaptive-DINOv2-KAN/ablation.py)) was evaluated on the official BreaKHis test split (**2,904 test images**):
+A systematic 5-variant ablation study ([`ablation.py`](file:///Users/Desktop/project%201/Adaptive-DINOv2-KAN/ablation.py)) was evaluated on the official BreaKHis test split (**2,904 test images**):
 
 | Experiment Variant | Accuracy | Precision | Recall (Sens) | Specificity | F1-Score | Balanced Acc | ROC-AUC |
 |---|---|---|---|---|---|---|---|
@@ -183,7 +184,7 @@ A systematic 5-variant ablation study ([`ablation.py`](file:///Users/prince/Desk
 
 ## 12. Explainable AI (XAI) & Saliency Visualizations
 
-The explainability pipeline ([`explainability.py`](file:///Users/prince/Desktop/project%201/Adaptive-DINOv2-KAN/explainability.py)) generates 4-panel diagnostic visualizations across representative test samples:
+The explainability pipeline ([`explainability.py`](file:///Users/Desktop/project%201/Adaptive-DINOv2-KAN/explainability.py)) generates 4-panel diagnostic visualizations across representative test samples:
 1. **Panel 1 — Original RGB Slide Image**: Displays raw stain tile with True Label, Predicted Label, and Confidence.
 2. **Panel 2 — Top-15 Channel Attention Distribution**: Bar chart of top channel attention weights ($\mathbf{a} \in [0, 1]^{768}$).
 3. **Panel 3 — Spatial Saliency Overlay**: Projects weighted channel attention onto DINOv2 Layer 12 spatial patch tokens ($16 \times 16$ grid) overlaid on the H&E image.
@@ -315,7 +316,7 @@ Adaptive-DINOv2-KAN/
 
 ## 16. Reproducibility & Seeding
 
-Deterministic execution is guaranteed via `set_seed(42)` in [`utils/trainer.py`](file:///Users/prince/Desktop/project%201/Adaptive-DINOv2-KAN/utils/trainer.py):
+Deterministic execution is guaranteed via `set_seed(42)` in [`utils/trainer.py`](file:///Users/Desktop/project%201/Adaptive-DINOv2-KAN/utils/trainer.py):
 * `random.seed(42)`
 * `np.random.seed(42)`
 * `torch.manual_seed(42)`
